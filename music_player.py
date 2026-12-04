@@ -1615,6 +1615,7 @@ _mode_pill_rect:       Optional[pygame.Rect] = None
 _settings_btn_rect:    Optional[pygame.Rect] = None
 _fullscreen_btn_rect:  Optional[pygame.Rect] = None
 _playlist_btn_rect:    Optional[pygame.Rect] = None
+_wallpaper_btn_rect:   Optional[pygame.Rect] = None
 _stats_rect:           Optional[pygame.Rect] = None
 _mute_pill_rect:       Optional[pygame.Rect] = None
 
@@ -1647,7 +1648,7 @@ def draw_top_bar(surface, fonts, status, w, h, bar_alpha=1.0, bar_h=None):
     surface.blit(ver_s,(w-ver_s.get_width()-16,(bh-ver_s.get_height())//2))
 
 def draw_bottom_bar(surface, fonts, status, w, h, bar_alpha=1.0, bar_h=None):
-    global _mode_pill_rect, _settings_btn_rect, _fullscreen_btn_rect, _playlist_btn_rect, _stats_rect, _mute_pill_rect
+    global _mode_pill_rect, _settings_btn_rect, _fullscreen_btn_rect, _playlist_btn_rect, _wallpaper_btn_rect, _stats_rect, _mute_pill_rect
     bh = bar_h or BAR_HEIGHT
     bba=int(255*bar_alpha); by=h-bh
     bg=MEDIA_BAR_BG
@@ -1676,6 +1677,14 @@ def draw_bottom_bar(surface, fonts, status, w, h, bar_alpha=1.0, bar_h=None):
     pl_rect=pygame.Rect(pl_x,pl_y,pl_pw,pl_ph); _playlist_btn_rect=pl_rect
     draw_rounded_rect_alpha(surface,pl_rect,(20,35,55,200),border_rgba=(*BLUE_MID,180),border_w=1,radius=pl_ph//2)
     surface.blit(pl_lbl,(pl_x+px2,pl_y+py2))
+    # ── Wallpaper selector button (immediately beside Playlist) ───────────────
+    wp_lbl=fonts["sm_b"].render("▧  Wallpaper",True,TEXT_BRIGHT)
+    wp_pw=wp_lbl.get_width()+px2*2; wp_ph=wp_lbl.get_height()+py2*2
+    wp_x=pl_x+pl_pw+8; wp_y=by+(bh-wp_ph)//2
+    wp_rect=pygame.Rect(wp_x,wp_y,wp_pw,wp_ph); _wallpaper_btn_rect=wp_rect
+    draw_rounded_rect_alpha(surface,wp_rect,(20,35,55,200),
+        border_rgba=(*BLUE_MID,180),border_w=1,radius=wp_ph//2)
+    surface.blit(wp_lbl,(wp_x+px2,wp_y+py2))
     # Wake-word active indicator
     if getattr(status, "wake_active", False):
         wlbl = fonts["sm_b"].render("◉ LISTENING", True, MEDIA_ACCENT)
@@ -3548,6 +3557,11 @@ class WavePlayer:
                     if _playlist_btn_rect and _playlist_btn_rect.collidepoint(ev.pos):
                         if self.settings_panel.open: self.settings_panel.open=False
                         self.playlist_panel.toggle(); continue
+                    # ── Wallpaper selector button ─────────────────────────────
+                    if _wallpaper_btn_rect and _wallpaper_btn_rect.collidepoint(ev.pos):
+                        if self.settings_panel.open: self.settings_panel.open=False
+                        if self.playlist_panel.open: self.playlist_panel.open=False
+                        self.wallpaper_browser.open(); continue
                     # ── Mute pill toggle ─────────────────────────────────────
                     if _mute_pill_rect and _mute_pill_rect.collidepoint(ev.pos):
                         self._toggle_mute(); continue
